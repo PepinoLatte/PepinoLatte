@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./assets/hero.png" width="100%" alt="PepinoLatte" />
+<img src="./assets/hero.jpg" width="100%" alt="PepinoLatte" />
 
 <br />
 
-**中文** · [English](README.en.md) · [🌐 交互预览版](https://pepinolatte.github.io/PepinoLatte/)
+**中文** · [English](README.en.md)
 
 </div>
 
@@ -43,15 +43,13 @@
 
 ---
 
+### 访问福利，客官别客气😋😋😋
+
 <div align="center">
 
-<sub>访问福利，客官别客气😋😋😋</sub>
+<img src="./assets/carousel.webp" width="100%" alt="PepinoLatte Gallery" />
 
-<br />
-
-<img src="./assets/carousel.gif" width="100%" alt="PepinoLatte Gallery" />
-
-<sub>[📥 保存原图 / 浏览 BG 图库](./BG) · [✨ 打开可拖拽缩放轮播页](https://pepinolatte.github.io/PepinoLatte/)</sub>
+<sub>[📥 保存原图 / 浏览 BG 图库](./BG)</sub>
 
 </div>
 
