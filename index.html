@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PepinoLatte GitHub 主页预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 80px;
+      background: #010409;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    .toolbar {
+      max-width: 920px;
+      margin: 0 auto 14px;
+      color: #8b949e;
+      font-size: 13px;
+    }
+    .github-box {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 28px 32px;
+    }
+    .box-header {
+      font-size: 12px;
+      color: #8b949e;
+      border-bottom: 1px solid #21262d;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Hero 区域：严格 16:9 完整展示 main.png，已写死你的调节参数 */
+    .hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: url("./BG/main.png") center / 100% 100% no-repeat;
+    }
+    .hero-lang {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.56);
+      border: 1px solid rgba(230, 237, 243, 0.16);
+      backdrop-filter: blur(6px);
+      font-size: 12px;
+      color: rgba(230, 237, 243, 0.72);
+      z-index: 4;
+    }
+    .hero-lang a { color: #79c0ff; cursor: pointer; text-decoration: none; }
+    .hero-lang a:hover { text-decoration: underline; }
+    .hero-lang strong { color: #ffffff; }
+
+    .avatar {
+      position: absolute;
+      left: 50%;
+      top: 26%;
+      width: 112px;
+      height: 112px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px solid rgba(230, 237, 243, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .hero-text {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      padding: 10px 22px 12px;
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0);
+      backdrop-filter: blur(2px);
+      max-width: 92%;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .hero-name {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+    .hero-desc {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+    }
+
+    .lang { display: none; }
+    .lang.active { display: block; }
+
+    /* 丝滑无缝循环轮播 */
+    .gallery-section {
+      margin-top: 24px;
+    }
+    .gallery-tip {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #8b949e;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+    .carousel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 540px;
+      margin: 0 0 6px;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #090c10;
+      user-select: none;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .carousel.dragging { cursor: grabbing; }
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .carousel.dragging .carousel-track { transition: none; }
+    .slide {
+      min-width: 100%;
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #090c10;
+    }
+    .slide img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .top-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 5;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.52);
+      border: 1px solid rgba(230, 237, 243, 0.2);
+      backdrop-filter: blur(6px);
+      color: rgba(230, 237, 243, 0.92);
+      font-size: 12px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+    }
+    .pill-btn:hover {
+      background: rgba(13, 17, 23, 0.85);
+      border-color: rgba(88, 166, 255, 0.78);
+      color: #ffffff;
+    }
+    .pill-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+    .counter {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.5);
+      border: 1px solid rgba(230, 237, 243, 0.14);
+      backdrop-filter: blur(6px);
+      color: rgba(230, 237, 243, 0.88);
+      font-size: 11px;
+      line-height: 1.2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      pointer-events: none;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(13, 17, 23, 0.55);
+      color: #e6edf3;
+      border: 1px solid rgba(230, 237, 243, 0.16);
+      backdrop-filter: blur(6px);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.22s, background 0.18s;
+      z-index: 4;
+    }
+    .nav-btn:hover { background: rgba(13, 17, 23, 0.85); }
+    .carousel:hover .nav-btn { opacity: 1; }
+    .nav-btn.prev { left: 10px; }
+    .nav-btn.next { right: 10px; }
+    .dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.42);
+      backdrop-filter: blur(4px);
+      z-index: 4;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(230, 237, 243, 0.45);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .dot.active { background: #e6edf3; transform: scale(1.25); }
+
+    /* 全屏预览窗口（支持滚轮缩放 + 左键拖拽平移） */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(1, 4, 9, 0.88);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 86vh;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+    .lightbox-img.panning {
+      cursor: grabbing;
+      transition: none;
+    }
+    .lb-actions {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 1002;
+    }
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(13, 17, 23, 0.65);
+      border: 1px solid rgba(230, 237, 243, 0.2);
+      color: #e6edf3;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s;
+      z-index: 1002;
+    }
+    .lb-nav:hover { background: rgba(33, 38, 45, 0.92); }
+    .lb-nav.prev { left: 20px; }
+    .lb-nav.next { right: 20px; }
+    .lb-caption {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.65);
+      color: #c9d1d9;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      z-index: 1002;
+      pointer-events: none;
+    }
+
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h3 { font-size: 18px; margin: 24px 0 12px; }
+    hr { border: none; border-top: 1px solid #21262d; margin: 24px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid #30363d; padding: 9px 14px; text-align: left; font-size: 14px; }
+    th { background: #161b22; color: #e6edf3; }
+    details { margin: 12px 0; }
+    summary { cursor: pointer; color: #c9d1d9; font-weight: 600; padding: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    点击轮播图可全屏预览（支持滚轮放大、左键拖拽平移、双击还原、键盘 ← → / Esc）；右上角可一键下载原图
+  </div>
+
+  <div class="github-box">
+    <div class="box-header" id="filename">PepinoLatte / README.md</div>
+
+    <div class="hero">
+      <div class="hero-lang" id="langSwitch"><strong>中文</strong> · <a onclick="setLang('en')">English</a></div>
+      <img class="avatar" src="https://github.com/PepinoLatte.png" alt="PepinoLatte Avatar" />
+      <div class="hero-text">
+        <h1 class="hero-name">PepinoLatte</h1>
+        <p class="hero-desc" id="heroDesc">总拿开发当借口摸鱼的网安混子，造轮子造烦了就开摆</p>
+      </div>
+    </div>
+
+    <!-- 中文版 -->
+    <div class="lang active" id="zh">
+      <hr />
+      <h3>原创项目</h3>
+      <table>
+        <thead>
+          <tr><th>仓库</th><th style="text-align:center">Stars</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/PepinoLatte/Macdock-custom-separator"><strong>Macdock-custom-separator</strong></a></td>
+            <td style="text-align:center"><img src="https://img.shields.io/github/stars/PepinoLatte/Macdock-custom-separator?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+            <td>macOS Dock 自定义分隔线工具，自带本地 Web 界面</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/PepinoLatte/DeskBox_win10_patch"><strong>DeskBox_win10_patch</strong></a></td>
+            <td style="text-align:center"><img src="https://img.shields.io/github/stars/PepinoLatte/DeskBox_win10_patch?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+            <td>针对 <a href="https://github.com/PepinoLatte/DeskBox">DeskBox</a> 在 Win10 环境下的 Box 圆角化补丁</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/PepinoLatte/Winstep_Nexus-Fixer"><strong>Winstep_Nexus-Fixer</strong></a></td>
+            <td style="text-align:center"><img src="https://img.shields.io/github/stars/PepinoLatte/Winstep_Nexus-Fixer?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+            <td>修复 Winstep Nexus（VB6）在 UTF-16 环境下的中文乱码及细节问题</td>
+          </tr>
+        </tbody>
+      </table>
+      <hr />
+      <h3>顺手 Fork 的项目</h3>
+      <details>
+        <summary>展开查看（5 个在用 / 关注的开源项目）</summary>
+        <table>
+          <thead>
+            <tr><th>仓库</th><th style="text-align:center">上游 Stars</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/DarkForest-Hunter"><strong>DarkForest-Hunter</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/chu0119/DarkForest-Hunter?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>公开仓库泄露 AI API Key 扫描与验证工具（覆盖 35 个 AI 平台）</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/Card-master-browser-extension-public"><strong>Card-master-browser-extension-public</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/LYiHub/Card-master-browser-extension-public?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>把浏览器脚本/扩展做成可游玩卡牌的扩展，支持 AI 生成</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/DeskBox"><strong>DeskBox</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/Tianyu199509/DeskBox?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>开源 Windows 桌面整理工具（WinUI 3）</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/ZTools"><strong>ZTools</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/ZToolsCenter/ZTools?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>uTools 开源实现，支持 macOS / Windows 的启动器与插件平台</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/ZTools-plugins"><strong>ZTools-plugins</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/ZToolsCenter/ZTools-plugins?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>ZTools 插件仓库</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+
+    <!-- English -->
+    <div class="lang" id="en">
+      <hr />
+      <h3>Original Projects</h3>
+      <table>
+        <thead>
+          <tr><th>Repository</th><th style="text-align:center">Stars</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/PepinoLatte/Macdock-custom-separator"><strong>Macdock-custom-separator</strong></a></td>
+            <td style="text-align:center"><img src="https://img.shields.io/github/stars/PepinoLatte/Macdock-custom-separator?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+            <td>Custom macOS Dock separator tool with a local web UI</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/PepinoLatte/DeskBox_win10_patch"><strong>DeskBox_win10_patch</strong></a></td>
+            <td style="text-align:center"><img src="https://img.shields.io/github/stars/PepinoLatte/DeskBox_win10_patch?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+            <td>Rounded-corner patch for <a href="https://github.com/PepinoLatte/DeskBox">DeskBox</a> boxes on Windows 10</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/PepinoLatte/Winstep_Nexus-Fixer"><strong>Winstep_Nexus-Fixer</strong></a></td>
+            <td style="text-align:center"><img src="https://img.shields.io/github/stars/PepinoLatte/Winstep_Nexus-Fixer?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+            <td>Fixes garbled Chinese characters and minor issues in Winstep Nexus (VB6) under UTF-16 environments</td>
+          </tr>
+        </tbody>
+      </table>
+      <hr />
+      <h3>Forked Projects</h3>
+      <details>
+        <summary>Show forks (5 open-source projects I use / follow)</summary>
+        <table>
+          <thead>
+            <tr><th>Repository</th><th style="text-align:center">Upstream Stars</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/DarkForest-Hunter"><strong>DarkForest-Hunter</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/chu0119/DarkForest-Hunter?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>Scanner and verifier for leaked AI API keys across 35 AI platforms</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/Card-master-browser-extension-public"><strong>Card-master-browser-extension-public</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/LYiHub/Card-master-browser-extension-public?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>Browser extension that turns scripts/extensions into playable cards with AI generation</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/DeskBox"><strong>DeskBox</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/Tianyu199509/DeskBox?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>Free, open-source Windows desktop organizer with WinUI 3 widgets</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/ZTools"><strong>ZTools</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/ZToolsCenter/ZTools?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>Open-source uTools alternative for macOS and Windows</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/PepinoLatte/ZTools-plugins"><strong>ZTools-plugins</strong></a></td>
+              <td style="text-align:center"><img src="https://img.shields.io/github/stars/ZToolsCenter/ZTools-plugins?style=flat-square&label=&color=161b22&logo=github" alt="Stars" /></td>
+              <td>Plugin repository for ZTools</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+
+    <!-- 轮播图放在 Fork 下方 -->
+    <div class="gallery-section">
+      <hr />
+      <p class="gallery-tip" id="galleryTip">访问福利，客官别客气😋😋😋</p>
+      <div class="carousel" id="carousel">
+        <div class="carousel-track" id="track"></div>
+        <div class="top-actions" id="topActions">
+          <div class="counter" id="counter">1 / 5</div>
+          <button type="button" class="pill-btn" id="previewBtn" title="全屏预览">
+            <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span id="previewLabel">预览</span>
+          </button>
+          <button type="button" class="pill-btn" id="saveBtn" title="下载原图">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <span id="saveLabel">保存原图</span>
+          </button>
+        </div>
+        <button type="button" class="nav-btn prev" id="prevBtn" aria-label="上一张">‹</button>
+        <button type="button" class="nav-btn next" id="nextBtn" aria-label="下一张">›</button>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全屏预览窗口（支持滚轮放大 + 左键拖拽平移 + 双击还原） -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-actions">
+      <button type="button" class="pill-btn" id="lbReset" title="重置缩放">100%</button>
+      <button type="button" class="pill-btn" id="lbSave">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span id="lbSaveLabel">保存原图</span>
+      </button>
+      <button type="button" class="pill-btn" id="lbClose" title="关闭 (Esc)">✕</button>
+    </div>
+    <button type="button" class="lb-nav prev" id="lbPrev" aria-label="上一张">‹</button>
+    <img class="lightbox-img" id="lbImg" alt="Preview" />
+    <button type="button" class="lb-nav next" id="lbNext" aria-label="下一张">›</button>
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+
+  <script>
+    const FILES = [
+      "  (29).jpg",
+      "  (3).jpg",
+      "  (5).jpg",
+      "【哲风壁纸】伸手-低视角自拍.png",
+      "【哲风壁纸】居家-木地板-短裤.jpg"
+    ];
+    const toUrl = (name) => "./BG/" + encodeURIComponent(name);
+
+    // 真正弹出下载框（配合 HTTP 访问 100% 触发 Blob 下载，绝不跳页面/放大）
+    async function downloadOriginal(name) {
+      const url = toUrl(name);
+      const filename = name.trim();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("下载失败");
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+    }
+
+    const carousel = document.getElementById('carousel');
+    const track = document.getElementById('track');
+    const dotsWrap = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+
+    const count = FILES.length;
+    const extended = [FILES[count - 1], ...FILES, FILES[0]];
+
+    let pos = 1;
+    let timer = null;
+    let isDragging = false;
+    let didDrag = false;
+    let isTransitioning = false;
+    let safetyTimer = null;
+    let startX = 0;
+    let currentDelta = 0;
+
+    extended.forEach((name) => {
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+      const img = document.createElement('img');
+      img.decoding = 'async';
+      img.loading = 'eager';
+      img.src = toUrl(name);
+      img.alt = name.trim();
+      slide.appendChild(img);
+      track.appendChild(slide);
+    });
+
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('pointerdown', (e) => e.stopPropagation());
+      dot.addEventListener('click', (e) => { e.stopPropagation(); moveTo(i + 1); });
+      dotsWrap.appendChild(dot);
+    }
+
+    const realIndex = () => (pos - 1 + count) % count;
+
+    function updateUI() {
+      const idx = realIndex();
+      dotsWrap.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+      counter.textContent = `${idx + 1} / ${count}`;
+      if (lightbox.classList.contains('open')) updateLightbox();
+    }
+
+    function finishTransition() {
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      isTransitioning = false;
+      if (pos === 0) jumpInstant(count);
+      else if (pos === count + 1) jumpInstant(1);
+    }
+
+    function jumpInstant(targetPos) {
+      track.style.transition = 'none';
+      pos = targetPos;
+      track.style.transform = `translate3d(${-pos * 100}%, 0, 0)`;
+      void track.offsetWidth;
+      track.style.transition = '';
+    }
+
+    function moveTo(targetPos) {
+      if (isTransitioning) return;
+      if (targetPos === pos) {
+        track.style.transform = `translate3d(${-pos * 100}%, 0, 0)`;
+        return;
+      }
+      isTransitioning = true;
+      pos = targetPos;
+      track.style.transform = `translate3d(${-pos * 100}%, 0, 0)`;
+      updateUI();
+      if (safetyTimer) clearTimeout(safetyTimer);
+      safetyTimer = setTimeout(finishTransition, 720);
+    }
+
+    track.addEventListener('transitionend', (e) => {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      finishTransition();
+    });
+
+    function startAuto() {
+      stopAuto();
+      timer = setInterval(() => {
+        if (!isTransitioning && !isDragging && !lightbox.classList.contains('open')) moveTo(pos + 1);
+      }, 4000);
+    }
+    function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
+
+    // 阻止顶部操作栏与箭头按钮事件冒泡到轮播拖拽/预览
+    ['topActions', 'prevBtn', 'nextBtn', 'dots'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => e.stopPropagation());
+      el.addEventListener('pointerup', (e) => e.stopPropagation());
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', (e) => { e.stopPropagation(); moveTo(pos - 1); });
+    document.getElementById('nextBtn').addEventListener('click', (e) => { e.stopPropagation(); moveTo(pos + 1); });
+    document.getElementById('saveBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      downloadOriginal(FILES[realIndex()]);
+    });
+    document.getElementById('previewBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLightbox();
+    });
+
+    carousel.addEventListener('pointerdown', (e) => {
+      if (isTransitioning) return;
+      isDragging = true;
+      didDrag = false;
+      startX = e.clientX;
+      currentDelta = 0;
+      carousel.classList.add('dragging');
+      carousel.setPointerCapture(e.pointerId);
+      stopAuto();
+    });
+    carousel.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      currentDelta = e.clientX - startX;
+      if (Math.abs(currentDelta) > 6) didDrag = true;
+      const pct = (currentDelta / carousel.clientWidth) * 100;
+      track.style.transform = `translate3d(${-pos * 100 + pct}%, 0, 0)`;
+    });
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      carousel.classList.remove('dragging');
+      const threshold = carousel.clientWidth * 0.14;
+      if (currentDelta < -threshold) moveTo(pos + 1);
+      else if (currentDelta > threshold) moveTo(pos - 1);
+      else if (!didDrag) openLightbox();
+      else moveTo(pos);
+      startAuto();
+    }
+    carousel.addEventListener('pointerup', endDrag);
+    carousel.addEventListener('pointercancel', endDrag);
+    carousel.addEventListener('mouseenter', stopAuto);
+    carousel.addEventListener('mouseleave', () => { if (!isDragging) startAuto(); });
+
+    // ====== 全屏预览 Lightbox：滚轮放大 + 左键拖拽平移 ======
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCaption = document.getElementById('lbCaption');
+    const lbReset = document.getElementById('lbReset');
+
+    let zoom = 1, panX = 0, panY = 0;
+    let isPanning = false, panStartX = 0, panStartY = 0, originX = 0, originY = 0;
+
+    function applyZoom() {
+      lbImg.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+      lbReset.textContent = `${Math.round(zoom * 100)}%`;
+    }
+    function resetZoom() {
+      zoom = 1; panX = 0; panY = 0;
+      applyZoom();
+    }
+
+    function updateLightbox() {
+      const idx = realIndex();
+      const name = FILES[idx];
+      lbImg.src = toUrl(name);
+      lbCaption.textContent = `${idx + 1} / ${count}  ·  ${name.trim()}  (滚轮缩放 / 拖拽平移 / Esc 退出)`;
+      resetZoom();
+    }
+    function openLightbox() {
+      updateLightbox();
+      lightbox.classList.add('open');
+      stopAuto();
+    }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      resetZoom();
+      startAuto();
+    }
+
+    lightbox.addEventListener('wheel', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      zoom = Math.max(0.3, Math.min(5, zoom + delta));
+      applyZoom();
+    }, { passive: false });
+
+    lbImg.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      isPanning = true;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      originX = panX;
+      originY = panY;
+      lbImg.classList.add('panning');
+      lbImg.setPointerCapture(e.pointerId);
+      e.stopPropagation();
+    });
+    lbImg.addEventListener('pointermove', (e) => {
+      if (!isPanning) return;
+      panX = originX + (e.clientX - panStartX);
+      panY = originY + (e.clientY - panStartY);
+      applyZoom();
+    });
+    function endPan() {
+      isPanning = false;
+      lbImg.classList.remove('panning');
+    }
+    lbImg.addEventListener('pointerup', endPan);
+    lbImg.addEventListener('pointercancel', endPan);
+    lbImg.addEventListener('dblclick', (e) => { e.stopPropagation(); resetZoom(); });
+
+    lbReset.addEventListener('click', (e) => { e.stopPropagation(); resetZoom(); });
+    document.getElementById('lbClose').addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
+    document.getElementById('lbSave').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      downloadOriginal(FILES[realIndex()]);
+    });
+    document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); moveTo(pos - 1); });
+    document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); moveTo(pos + 1); });
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    window.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') moveTo(pos - 1);
+      else if (e.key === 'ArrowRight') moveTo(pos + 1);
+      else if (e.key === 'r' || e.key === 'R') resetZoom();
+    });
+
+    jumpInstant(1);
+    updateUI();
+    startAuto();
+
+    // 中英文切换
+    const DESC_ZH = "总拿开发当借口摸鱼的网安混子，造轮子造烦了就开摆";
+    const DESC_EN = "Security tinkerer who writes tools as an excuse to slack off";
+
+    function setLang(lang) {
+      document.getElementById('zh').classList.toggle('active', lang === 'zh');
+      document.getElementById('en').classList.toggle('active', lang === 'en');
+      document.getElementById('heroDesc').textContent = lang === 'zh' ? DESC_ZH : DESC_EN;
+      document.getElementById('filename').textContent =
+        lang === 'zh' ? 'PepinoLatte / README.md' : 'PepinoLatte / README.en.md';
+      document.getElementById('saveLabel').textContent = lang === 'zh' ? '保存原图' : 'Save';
+      document.getElementById('lbSaveLabel').textContent = lang === 'zh' ? '保存原图' : 'Save';
+      document.getElementById('previewLabel').textContent = lang === 'zh' ? '预览' : 'Preview';
+      document.getElementById('galleryTip').textContent =
+        lang === 'zh' ? '访问福利，客官别客气😋😋😋' : 'Visitor perks, help yourself 😋😋😋';
+      document.getElementById('langSwitch').innerHTML =
+        lang === 'zh'
+          ? '<strong>中文</strong> · <a onclick="setLang(\'en\')">English</a>'
+          : '<a onclick="setLang(\'zh\')">中文</a> · <strong>English</strong>';
+    }
+  </script>
+</body>
+</html>
